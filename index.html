@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Experiment 2 – Alternate</title>
+
+  <!-- React CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      padding-top: 70px;
+      font-family: "Segoe UI", sans-serif;
+      background: #eef2f7;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 60px;
+      background: #111827;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 25px;
+    }
+
+    header a {
+      margin-left: 20px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    header a:hover {
+      color: #93c5fd;
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      display: none;
+      padding: 40px;
+    }
+
+    section.show {
+      display: block;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    /* ===== WORD COUNTER ===== */
+    .box {
+      width: 420px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .info {
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .warning {
+      color: red;
+      font-weight: bold;
+    }
+
+    .bar {
+      height: 8px;
+      background: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(to right, #3b82f6, #6366f1);
+    }
+
+    /* ===== PRODUCTS ===== */
+    .wrap {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .item {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    /* ===== SVG ===== */
+    svg {
+      display: block;
+      margin: auto;
+      background: #fff;
+      border: 2px dashed #9ca3af;
+      border-radius: 10px;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <strong>Experiment 2</strong>
+  <nav>
+    <a onclick="switchTab('one')">2.1</a>
+    <a onclick="switchTab('two')">2.2</a>
+    <a onclick="switchTab('three')">2.3</a>
+  </nav>
+</header>
+
+<!-- SECTION 1 -->
+<section id="one" class="show">
+  <div id="reactApp"></div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="two">
+  <div class="wrap">
+    <h2>Category Filter</h2>
+    <select id="category">
+      <option value="all">All</option>
+      <option value="electronics">Electronics</option>
+      <option value="clothing">Clothing</option>
+    </select>
+
+    <div class="grid">
+      <div class="item" data-type="electronics">Headphones</div>
+      <div class="item" data-type="clothing">T-Shirt</div>
+      <div class="item" data-type="electronics">Speaker</div>
+      <div class="item" data-type="clothing">Jeans</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="three">
+  <h2>SVG Rectangle Drawer</h2>
+  <p style="text-align:center">Drag mouse to draw</p>
+  <svg id="drawArea" width="800" height="400"></svg>
+</section>
+
+<!-- NAV SCRIPT -->
+<script>
+  function switchTab(id) {
+    document.querySelectorAll("section").forEach(s => s.classList.remove("show"));
+    document.getElementById(id).classList.add("show");
+  }
+</script>
+
+<!-- REACT WORD COUNTER -->
+<script type="text/babel">
+  function Counter() {
+    const [value, setValue] = React.useState("");
+    const max = 150;
+
+    const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
+    const progress = Math.min((wordCount / max) * 100, 100);
+
+    return (
+      <div className="box">
+        <h2>Word Counter</h2>
+        <textarea onChange={e => setValue(e.target.value)} />
+        <div className={wordCount >= max ? "info warning" : "info"}>
+          {wordCount} / {max} words
+        </div>
+        <div className="bar">
+          <span style={{ width: `${progress}%` }}></span>
+        </div>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("reactApp")).render(<Counter />);
+</script>
+
+<!-- PRODUCT FILTER -->
+<script>
+  const selector = document.getElementById("category");
+  const cards = document.querySelectorAll(".item");
+
+  selector.onchange = () => {
+    cards.forEach(card => {
+      card.style.display =
+        selector.value === "all" || card.dataset.type === selector.value
+        ? "block" : "none";
+    });
+  };
+</script>
+
+<!-- SVG DRAW -->
+<script>
+  const canvas = document.getElementById("drawArea");
+  let active = false, x0, y0, shape;
+
+  canvas.addEventListener("mousedown", e => {
+    active = true;
+    x0 = e.offsetX;
+    y0 = e.offsetY;
+
+    shape = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    shape.setAttribute("x", x0);
+    shape.setAttribute("y", y0);
+    shape.setAttribute("fill", "rgba(59,130,246,0.3)");
+    shape.setAttribute("stroke", "#2563eb");
+    canvas.appendChild(shape);
+  });
+
+  canvas.addEventListener("mousemove", e => {
+    if (!active) return;
+
+    shape.setAttribute("width", Math.abs(e.offsetX - x0));
+    shape.setAttribute("height", Math.abs(e.offsetY - y0));
+    shape.setAttribute("x", Math.min(x0, e.offsetX));
+    shape.setAttribute("y", Math.min(y0, e.offsetY));
+  });
+
+  canvas.addEventListener("mouseup", () => active = false);
+</script>
+
+</body>
+</html>
